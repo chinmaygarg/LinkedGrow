@@ -29,6 +29,27 @@ Fill `.env` before the last command:
 | `PROFILE_ROOT` | Where the per account Chrome profiles live. |
 | `WORKER_SLOTS` | Concurrent browsers. 2 fits a 4 GB box; 12 needs 16 GB. |
 | `CHROME_PATH` | Optional path to a Chromium or Chrome binary. Unset means the Google Chrome channel, which exists on amd64 only. |
+| `STORAGE_ROOT` | Where a profile avatar is written on local disk. Defaults to `/data/uploads`, which only exists inside the Docker volume; running the worker outside Compose needs this pointed at a real directory, and at the same one the app's `STORAGE_ROOT` uses, or the app can never serve back what the worker just wrote. |
+| `OPENAI_BASE_URL` | Repoints the `openai` provider slot at any OpenAI-compatible endpoint, a local server included, instead of the real `api.openai.com`. Must match the app's value exactly. |
+
+## Manual profile re-capture
+
+```
+npm run recapture-profile -- <linkedinAccountId>
+```
+
+`ensureProfileCaptured()` (`src/linkedin/profile.ts`) reads an account's name,
+headline, avatar, maturity and connection count off LinkedIn once, then skips
+outright forever once `profile_url`, `full_name` and `maturity` are all set.
+That makes it cheap on every normal pass, and also means nothing calls it
+again on an already captured account, even after a fix to how the avatar is
+stored. This script clears nothing and asks nothing new of LinkedIn: it
+reopens the account's already signed in Chrome profile from `PROFILE_ROOT`
+and calls `ensureProfileCaptured()` directly. Useful for confirming a storage
+fix, or refreshing a name or picture LinkedIn has since changed, without
+risking the sign in checkpoint a fresh login can trigger. Clear the 3 columns
+above from `linkedin_accounts` first if you want a genuine re-read rather
+than the immediate skip.
 
 ## Checks
 

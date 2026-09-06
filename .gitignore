@@ -100,6 +100,14 @@ redemption-codes-out/
 # Local migrations (if using local dev db)
 /migrations/
 
+# Local STORAGE_ROOT (the Docker volume outside Compose), and the worker's
+# saved-page dumps of a failed LinkedIn pass, which can hold live page content
+/uploads/
+worker/debug/
+
+# Notes on this machine's local test instance: real account references, no secrets
+LOCAL_TEST_STATE.md
+
 # Per machine compose tweaks (platform overrides, port changes)
 docker-compose.override.yml
 

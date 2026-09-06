@@ -9,7 +9,7 @@ npm install
 cp .env.example .env.local
 ```
 
-In `.env.local`, add `TURSO_DATABASE_URL=file:linkedgrow.db`, plus `AUTH_SECRET` and `ENCRYPTION_KEY` from `openssl rand -hex 32` each. The container generates those 2 for itself, and `npm run dev` has no container to generate them in. Leave `APP_URL` out and the dev server answers on whatever address you open it at, which is what a self hosted instance does. Then:
+In `.env.local`, add `TURSO_DATABASE_URL=file:linkedgrow.db`, plus `AUTH_SECRET` and `ENCRYPTION_KEY` from `openssl rand -hex 32` each. The container generates those 2 for itself, and `npm run dev` has no container to generate them in. Leave `APP_URL` out and the dev server answers on whatever address you open it at, which is what a self hosted instance does. Add `STORAGE_ROOT` too, pointed at a real directory: it defaults to `/data/uploads`, which exists only inside the Docker volume, so a LinkedIn account's avatar fails to save with an `ENOENT` on `/data` the moment the worker tries to store one. Then:
 
 ```
 npm run db:migrate

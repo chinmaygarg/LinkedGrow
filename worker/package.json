@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types 'src/**/*.test.ts' '../shared/**/*.test.ts'",
-    "worker": "node --experimental-strip-types src/worker.ts"
+    "worker": "node --experimental-strip-types src/worker.ts",
+    "recapture-profile": "node --experimental-strip-types scripts/recapture-profile.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",
