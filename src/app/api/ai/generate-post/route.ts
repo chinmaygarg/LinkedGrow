@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { decryptApiKey } from "@/lib/encryption";
 import { getAISettingsUser } from "@/lib/team-utils";
 import { checkAIRateLimit } from "@/lib/rate-limit";
-import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort} from "@/lib/ai-fetch";
+import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
 import { buildLanguageInstruction } from "@/lib/content-languages";
 import { checkGenerationLimit, incrementGenerationUsage } from "@/lib/generation-usage";
 import { HOOK_RULES, POST_STYLE_RULES, stripSlop } from "@/lib/post-style";
@@ -213,7 +213,7 @@ Return ONLY the post text. No quotes, no explanations.`;
       requestBody.reasoning_effort = "low";
     }
 
-    response = await fetch("https://api.openai.com/v1/chat/completions", {
+    response = await fetch(openaiChatUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -443,7 +443,7 @@ Return ONLY a JSON array of 5 strings. Example:
       requestBody.reasoning_effort = "low";
     }
 
-    response = await fetch("https://api.openai.com/v1/chat/completions", {
+    response = await fetch(openaiChatUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -672,7 +672,7 @@ Return ONLY the edited post. No quotes, no explanations.`;
       requestBody.reasoning_effort = "low";
     }
 
-    response = await fetch("https://api.openai.com/v1/chat/completions", {
+    response = await fetch(openaiChatUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -1087,7 +1087,7 @@ Return ONLY a valid JSON array. Each object has "title", "content", and "imagePr
         requestBody.reasoning_effort = "low";
       }
 
-      response = await fetch("https://api.openai.com/v1/chat/completions", {
+      response = await fetch(openaiChatUrl(), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

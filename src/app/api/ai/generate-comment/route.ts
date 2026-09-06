@@ -5,7 +5,7 @@ import { decryptApiKey } from "@/lib/encryption";
 import { getAISettingsUser } from "@/lib/team-utils";
 import { canAccessFeature, type PlanId } from "@/lib/plans";
 import { checkAIRateLimit } from "@/lib/rate-limit";
-import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort} from "@/lib/ai-fetch";
+import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
 import { buildLanguageInstruction } from "@/lib/content-languages";
 
 export const maxDuration = 120;
@@ -182,7 +182,7 @@ Return ONLY the comment text. No quotes, no explanations, no labels.`;
       requestBody.reasoning_effort = "low";
     }
 
-    response = await fetch("https://api.openai.com/v1/chat/completions", {
+    response = await fetch(openaiChatUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

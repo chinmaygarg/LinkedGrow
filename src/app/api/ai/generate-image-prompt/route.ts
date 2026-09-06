@@ -4,7 +4,7 @@ import { decryptApiKey } from "@/lib/encryption";
 import { getAISettingsUser } from "@/lib/team-utils";
 import { canAccessFeature, type PlanId } from "@/lib/plans";
 import { checkAIRateLimit } from "@/lib/rate-limit";
-import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort} from "@/lib/ai-fetch";
+import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
 
 export const maxDuration = 120;
 
@@ -192,7 +192,7 @@ async function generateWithOpenAI(apiKey: string, postContent: string, model: st
     requestBody.reasoning_effort = "low";
   }
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  const response = await fetch(openaiChatUrl(), {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${apiKey}`,

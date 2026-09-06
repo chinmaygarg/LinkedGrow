@@ -8,6 +8,13 @@
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 529]);
 
+// OPENAI_BASE_URL repoints every "openai" provider branch at a local
+// OpenAI-compatible server (Forge, Ollama, vLLM, ...) instead of the real
+// OpenAI API, so a self hosted instance can run its own model and key.
+export function openaiChatUrl(): string {
+  return process.env.OPENAI_BASE_URL || "https://api.openai.com/v1/chat/completions";
+}
+
 // Models that accept output_config.effort.
 //
 // Thinking bills as output tokens, and Sonnet 5 and Fable 5 default to "high"

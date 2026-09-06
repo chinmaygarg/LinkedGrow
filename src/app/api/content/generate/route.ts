@@ -5,7 +5,7 @@ import { getAISettingsUser } from "@/lib/team-utils";
 import { canAccessFeature, type PlanId } from "@/lib/plans";
 import { checkAIRateLimit } from "@/lib/rate-limit";
 import { buildLanguageInstruction } from "@/lib/content-languages";
-import { fetchAIWithRetry, anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort} from "@/lib/ai-fetch";
+import { fetchAIWithRetry, anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
 
 export const maxDuration = 120;
 
@@ -200,7 +200,7 @@ async function generatePosts(
       requestBody.reasoning_effort = "low";
     }
 
-    response = await fetchAIWithRetry("https://api.openai.com/v1/chat/completions", {
+    response = await fetchAIWithRetry(openaiChatUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -216,7 +216,11 @@ async function generatePosts(
     const data = await response.json();
     const content = data.choices[0]?.message?.content || "[]";
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else if (provider === "anthropic") {
     response = await fetchAIWithRetry("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -242,7 +246,11 @@ async function generatePosts(
     const data = await response.json();
     const content = extractAnthropicText(data) || "[]";
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else if (provider === "google") {
     const googleModel = model || "gemini-3-flash-preview";
     const isProModel = googleModel.includes("-pro");
@@ -283,7 +291,11 @@ async function generatePosts(
       }
     }
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else if (provider === "grok") {
     response = await fetchAIWithRetry("https://api.x.ai/v1/chat/completions", {
       method: "POST",
@@ -305,7 +317,11 @@ async function generatePosts(
     const data = await response.json();
     const content = data.choices[0]?.message?.content || "[]";
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else if (provider === "perplexity") {
     response = await fetchAIWithRetry("https://api.perplexity.ai/chat/completions", {
       method: "POST",
@@ -327,7 +343,11 @@ async function generatePosts(
     const data = await response.json();
     const content = stripReasoningTags(data.choices[0]?.message?.content || "") || "[]";
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else if (provider === "kimi") {
     // Kimi uses OpenAI-compatible API
     response = await fetchAIWithRetry("https://api.moonshot.ai/v1/chat/completions", {
@@ -351,7 +371,11 @@ async function generatePosts(
     const data = await response.json();
     const content = data.choices[0]?.message?.content || "[]";
     const cleanContent = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    posts = JSON.parse(cleanContent);
+    try {
+      posts = JSON.parse(cleanContent);
+    } catch {
+      throw new Error("The model's answer was not valid JSON. Try again.");
+    }
   } else {
     throw new Error(`Unsupported AI provider: ${provider}`);
   }

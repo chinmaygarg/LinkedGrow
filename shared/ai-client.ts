@@ -26,8 +26,10 @@ export interface ChatRequest {
 export interface ChatResult { text: string; inputTokens: number; outputTokens: number }
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
+// OPENAI_BASE_URL repoints the openai slot at a local OpenAI-compatible
+// server (Forge, Ollama, vLLM, ...) instead of the real OpenAI API.
 const OPENAI_COMPATIBLE: Record<Exclude<AgentProvider, "anthropic" | "google">, string> = {
-  openai: "https://api.openai.com/v1/chat/completions",
+  openai: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1/chat/completions",
   grok: "https://api.x.ai/v1/chat/completions",
   kimi: "https://api.moonshot.ai/v1/chat/completions",
 };
