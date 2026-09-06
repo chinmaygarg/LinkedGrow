@@ -5,7 +5,7 @@ import { decryptApiKey } from "@/lib/encryption";
 import { getAISettingsUser } from "@/lib/team-utils";
 import { canAccessFeature, type PlanId } from "@/lib/plans";
 import { checkAIRateLimit } from "@/lib/rate-limit";
-import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
+import { anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl, parseFailure} from "@/lib/ai-fetch";
 import { buildLanguageInstruction } from "@/lib/content-languages";
 
 export const maxDuration = 120;
@@ -185,7 +185,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "anthropic") {
     response = await fetch("https://api.anthropic.com/v1/messages", {
@@ -216,7 +216,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "google") {
     const googleModel = model || "gemini-3-flash-preview";
@@ -266,7 +266,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "grok") {
     // xAI Grok uses OpenAI-compatible API
@@ -294,7 +294,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "perplexity") {
     // Perplexity uses OpenAI-compatible API
@@ -322,7 +322,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "kimi") {
     // Kimi uses OpenAI-compatible API
@@ -350,7 +350,7 @@ Example format:
     try {
       hooks = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else {
     throw new Error(`Unsupported AI provider: ${provider}`);

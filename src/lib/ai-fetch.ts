@@ -15,6 +15,39 @@ export function openaiChatUrl(): string {
   return process.env.OPENAI_BASE_URL || "https://api.openai.com/v1/chat/completions";
 }
 
+// Whether the model stopped because it hit its own output limit rather than
+// because it had finished.
+//
+// A local server is not told how long an answer may be: the openai branch caps
+// only the GPT-5 and o-series ids it recognises, and a local model matches
+// neither, which is correct because the server owns that budget. When such a
+// server has a low default the answer arrives cut off mid sentence, and on the
+// routes that parse it as JSON that reads as malformed output. "Not valid
+// JSON" then sends the reader looking at the prompt when the fix is a longer
+// answer, so the 3 shapes are checked here and the caller says which happened.
+export function ranOutOfRoom(data: unknown): boolean {
+  const d = data as {
+    choices?: { finish_reason?: string | null }[];
+    stop_reason?: string | null;
+    candidates?: { finishReason?: string | null }[];
+  } | null;
+  return (
+    d?.choices?.[0]?.finish_reason === "length" ||
+    d?.stop_reason === "max_tokens" ||
+    d?.candidates?.[0]?.finishReason === "MAX_TOKENS"
+  );
+}
+
+const TRUNCATED_MESSAGE =
+  "The model stopped before it finished the answer, so what came back was incomplete. Raise the output limit on the model server, or ask for fewer items at once.";
+
+const NOT_JSON_MESSAGE = "The model's answer was not valid JSON. Try again.";
+
+/** The error for an answer that would not parse, naming the reason it did not. */
+export function parseFailure(data: unknown): Error {
+  return new Error(ranOutOfRoom(data) ? TRUNCATED_MESSAGE : NOT_JSON_MESSAGE);
+}
+
 // Models that accept output_config.effort.
 //
 // Thinking bills as output tokens, and Sonnet 5 and Fable 5 default to "high"

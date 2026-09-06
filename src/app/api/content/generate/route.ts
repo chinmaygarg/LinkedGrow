@@ -5,7 +5,7 @@ import { getAISettingsUser } from "@/lib/team-utils";
 import { canAccessFeature, type PlanId } from "@/lib/plans";
 import { checkAIRateLimit } from "@/lib/rate-limit";
 import { buildLanguageInstruction } from "@/lib/content-languages";
-import { fetchAIWithRetry, anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl} from "@/lib/ai-fetch";
+import { fetchAIWithRetry, anthropicEffort, extractAnthropicText, stripReasoningTags , kimiReasoningEffort, openaiChatUrl, parseFailure} from "@/lib/ai-fetch";
 
 export const maxDuration = 120;
 
@@ -219,7 +219,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "anthropic") {
     response = await fetchAIWithRetry("https://api.anthropic.com/v1/messages", {
@@ -249,7 +249,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "google") {
     const googleModel = model || "gemini-3-flash-preview";
@@ -294,7 +294,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "grok") {
     response = await fetchAIWithRetry("https://api.x.ai/v1/chat/completions", {
@@ -320,7 +320,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "perplexity") {
     response = await fetchAIWithRetry("https://api.perplexity.ai/chat/completions", {
@@ -346,7 +346,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else if (provider === "kimi") {
     // Kimi uses OpenAI-compatible API
@@ -374,7 +374,7 @@ async function generatePosts(
     try {
       posts = JSON.parse(cleanContent);
     } catch {
-      throw new Error("The model's answer was not valid JSON. Try again.");
+      throw parseFailure(data);
     }
   } else {
     throw new Error(`Unsupported AI provider: ${provider}`);
