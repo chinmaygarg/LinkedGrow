@@ -14,7 +14,10 @@ import { defineConfig } from "@playwright/test";
  * again after a restart or a rebuild of the same stack.
  *
  * ANTHROPIC_API_KEY comes from the environment of the test process, never
- * from a file.
+ * from a file. Set OPENAI_BASE_URL on the compose stack itself (its own
+ * .env, read by the app and worker containers) to test against a local
+ * OpenAI-compatible server instead; tests/e2e/compose-setup.spec.ts picks
+ * "OpenAI" and skips the key check when OPENAI_BASE_URL is set here too.
  */
 export default defineConfig({
   testDir: "tests/e2e",

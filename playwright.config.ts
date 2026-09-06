@@ -19,7 +19,10 @@ import { defineConfig } from "@playwright/test";
  * and the browser would leave localhost:3125.
  *
  * ANTHROPIC_API_KEY comes from the environment of the test process, never
- * from a file.
+ * from a file. Set OPENAI_BASE_URL instead to run the wizard's AI step
+ * against a local OpenAI-compatible server (Forge, Ollama, vLLM) rather than
+ * a real Anthropic key; tests/e2e/setup-wizard.spec.ts picks "OpenAI" and
+ * skips the key check when it is set.
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -43,6 +46,7 @@ export default defineConfig({
       TURSO_DATABASE_URL: "file:/tmp/lg-wizard.db",
       STORAGE_ROOT: "/tmp/lg-wizard-uploads",
       LINKEDGROW_EDITION: "self-hosted",
+      OPENAI_BASE_URL: process.env.OPENAI_BASE_URL ?? "",
     },
   },
 });

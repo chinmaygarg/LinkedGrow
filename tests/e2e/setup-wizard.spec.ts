@@ -5,9 +5,20 @@ const ADMIN_PASSWORD = "Wizard-Passw0rd-2026";
 const SECOND_EMAIL = "second@example.com";
 const SIGNUPS_CLOSED = "Sign ups are closed on this instance. Ask the administrator for an invitation.";
 
+// OPENAI_BASE_URL lets this run against a local OpenAI-compatible server
+// (Forge, Ollama, vLLM) instead of a real Anthropic key. The wizard's own
+// "Test the key" step still calls it live, so the server has to be up.
+const USE_LOCAL_OPENAI = Boolean(process.env.OPENAI_BASE_URL);
+const AI_PROVIDER = USE_LOCAL_OPENAI ? "OpenAI" : "Anthropic";
+const AI_PROVIDER_ID = USE_LOCAL_OPENAI ? "openai" : "anthropic";
+
 test("the first account runs the setup wizard end to end and closes sign ups", async ({ page, browser }) => {
-  const apiKey = process.env.ANTHROPIC_API_KEY ?? "";
-  expect(apiKey, "ANTHROPIC_API_KEY must be in the environment").not.toBe("");
+  const apiKey = USE_LOCAL_OPENAI
+    ? process.env.OPENAI_API_KEY || "local-dev-key"
+    : process.env.ANTHROPIC_API_KEY ?? "";
+  if (!USE_LOCAL_OPENAI) {
+    expect(apiKey, "ANTHROPIC_API_KEY must be in the environment").not.toBe("");
+  }
 
   // Sign up: the first account of a self hosted instance is the administrator.
   await page.goto("/sign-up");
@@ -27,7 +38,7 @@ test("the first account runs the setup wizard end to end and closes sign ups", a
 
   // Step 2: the AI key, tested live before moving on.
   await expect(page.getByRole("heading", { name: "The key your agents think with" })).toBeVisible();
-  await page.getByRole("button", { name: "Anthropic" }).click();
+  await page.getByRole("button", { name: AI_PROVIDER }).click();
   await page.getByLabel("API key").fill(apiKey);
   await page.getByRole("button", { name: "Test the key" }).click();
   await expect(page.getByTestId("ai-test-result")).toContainText(/ok/i, { timeout: 60_000 });
@@ -62,7 +73,7 @@ test("the first account runs the setup wizard end to end and closes sign ups", a
   const body = (await status.json()) as { setupCompleted: boolean; allowSignups: boolean; ai: { keyMask: string | null; provider: string | null } };
   expect(body.setupCompleted).toBe(true);
   expect(body.allowSignups).toBe(false);
-  expect(body.ai.provider).toBe("anthropic");
+  expect(body.ai.provider).toBe(AI_PROVIDER_ID);
   expect(body.ai.keyMask?.endsWith(apiKey.slice(-4))).toBe(true);
   expect(body.ai.keyMask?.length).toBe(8);
 
