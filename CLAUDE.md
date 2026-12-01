@@ -1,6 +1,6 @@
 # LinkedGrow, contributor manual
 
-This checkout pushes to git@github.com:DigiHold/LinkedGrow.git only.
+This checkout pushes to the fork at https://github.com/chinmaygarg/LinkedGrow.git only.
 
 ## What this repo is
 
