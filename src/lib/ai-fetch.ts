@@ -39,7 +39,7 @@ export function ranOutOfRoom(data: unknown): boolean {
 }
 
 const TRUNCATED_MESSAGE =
-  "The model stopped before it finished the answer, so what came back was incomplete. Raise the output limit on the model server, or ask for fewer items at once.";
+  "The model stopped before it finished, so the answer was incomplete. Try again with fewer items, or raise the output limit if you run the model yourself.";
 
 const NOT_JSON_MESSAGE = "The model's answer was not valid JSON. Try again.";
 
