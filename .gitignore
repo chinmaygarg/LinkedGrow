@@ -53,6 +53,7 @@ Thumbs.db
 # IDE
 .idea/
 .vscode/
+.serena/
 
 # Claude Code config (may contain credential references)
 .claude/
